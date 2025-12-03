@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kicks & Co. — Shoes for Everyone</title>
+  <style>
+    :root{--accent:#1f8ef1;--bg:#f6f7fb;--card:#ffffff;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; background:var(--bg); color:#0f172a}
+    header{background:linear-gradient(90deg,#fff 0%, #f8fbff 100%);box-shadow:0 2px 8px rgba(12,16,30,0.04);position:sticky;top:0;z-index:50}
+    .container{max-width:1100px;margin:0 auto;padding:20px}
+    .nav{display:flex;align-items:center;gap:18px;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.1rem}
+    .search{flex:1;margin:0 20px}
+    .search input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #e6eefc;outline:none}
+    nav .links{display:flex;gap:12px;align-items:center}
+    .btn{background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+    .outline{background:transparent;border:1px solid #e2e8f0;padding:8px 12px;border-radius:8px}
+    .hero{padding:36px 0;display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center}
+    .hero-card{background:linear-gradient(180deg,#fff,#f8fbff);padding:28px;border-radius:14px;box-shadow:0 8px 30px rgba(31,46,77,0.06)}
+    .categories{display:flex;gap:10px;margin-top:14px}
+    .cat{background:var(--card);padding:10px 14px;border-radius:10px;border:1px solid #eef2ff;cursor:pointer}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;margin-top:22px}
+    .card{background:var(--card);border-radius:12px;padding:12px;border:1px solid #eef2ff}
+    .card img{width:100%;height:160px;object-fit:cover;border-radius:8px}
+    .card h4{margin:10px 0 6px;font-size:0.98rem}
+    .price{font-weight:700}
+    .muted{color:var(--muted);font-size:0.9rem}
+    .footer{padding:30px 0;color:var(--muted);font-size:0.9rem;text-align:center}
+
+    /* Cart sidebar */
+    .cart-btn{position:relative}
+    .cart-count{position:absolute;top:-6px;right:-8px;background:#ff3b30;color:#fff;border-radius:50%;padding:2px 6px;font-size:0.75rem}
+    .cart-drawer{position:fixed;right:18px;top:70px;width:360px;max-height:80vh;background:var(--card);box-shadow:0 20px 50px rgba(2,6,23,0.2);border-radius:12px;padding:18px;overflow:auto;display:none;z-index:60}
+    .drawer-item{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9}
+    .drawer-item img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+    .qty{display:flex;gap:6px;align-items:center}
+    .small{font-size:0.85rem}
+
+    /* Login modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:none;align-items:center;justify-content:center;z-index:70}
+    .modal{background:var(--card);padding:20px;border-radius:12px;width:360px}
+    .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+    input[type=text],input[type=email],input[type=password],select{padding:10px;border-radius:8px;border:1px solid #e6eefc}
+
+    /* Payment page styles */
+    .page{max-width:900px;margin:26px auto;padding:20px;background:transparent}
+    .split{display:grid;grid-template-columns:1fr 360px;gap:18px}
+    .checkout-card{background:var(--card);padding:18px;border-radius:10px;border:1px solid #eef2ff}
+
+    /* responsive */
+    @media (max-width:900px){.hero{grid-template-columns:1fr}.search{display:none}.split{grid-template-columns:1fr}.container{padding:14px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="brand"><img src="https://via.placeholder.com/40" alt="logo" style="border-radius:8px"/>Kicks & Co.</div>
+        <div class="search"><input id="searchInput" placeholder="Search shoes, brands..."/></div>
+      </div>
+      <div class="links">
+        <button class="outline" id="loginBtn">Login</button>
+        <button class="btn cart-btn" id="openCart">Cart <span class="cart-count" id="cartCount">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-card">
+        <h1 style="margin:0 0 8px">Shoes for every step — Men, Women, Kids</h1>
+        <p class="muted">Browse curated collections of sneakers, formal shoes, sandals and sports footwear. Add to cart, login and checkout securely.</p>
+
+        <div class="categories" id="categories">
+          <div class="cat" data-cat="all">All</div>
+          <div class="cat" data-cat="mens">Mens</div>
+          <div class="cat" data-cat="womens">Womens</div>
+          <div class="cat" data-cat="kids">Kids</div>
+          <div class="cat" data-cat="sports">Sports</div>
+        </div>
+
+        <div class="grid" id="productGrid" style="margin-top:18px">
+          <!-- products injected by JS -->
+        </div>
+      </div>
+
+      <aside>
+        <div class="checkout-card">
+          <h3 style="margin-top:0">Quick Cart</h3>
+          <p class="muted">Your selected items will appear here — try adding a product.</p>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button class="outline" id="viewCartFull">View Cart</button>
+            <button class="btn" id="checkoutNow">Checkout</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;background:var(--card);padding:14px;border-radius:12px;border:1px solid #eef2ff">
+          <h4 style="margin:0 0 8px">Why shop with us?</h4>
+          <ul class="muted" style="margin:0;padding-left:18px;line-height:1.6">
+            <li>Fast delivery</li>
+            <li>Secure payments</li>
+            <li>Easy returns</li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <section style="margin-top:22px">
+      <h3 style="margin:0 0 10px">Featured</h3>
+      <div class="grid" id="featuredGrid"></div>
+    </section>
+
+    <section class="page" id="paymentPage" style="display:none">
+      <div class="split">
+        <div>
+          <div class="checkout-card">
+            <h3>Billing & Payment</h3>
+            <div class="form-group"><label>Full name</label><input type="text" id="billName" placeholder="Name on card"></div>
+            <div class="form-group"><label>Email</label><input type="email" id="billEmail" placeholder="you@example.com"></div>
+            <div class="form-group"><label>Card Number</label><input type="text" id="cardNumber" placeholder="4111 1111 1111 1111"></div>
+            <div style="display:flex;gap:8px">
+              <div style="flex:1" class="form-group"><label>Expiry</label><input type="text" id="cardExp" placeholder="MM/YY"></div>
+              <div style="width:120px" class="form-group"><label>CVC</label><input type="text" id="cardCvc" placeholder="123"></div>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">
+              <button class="outline" id="cancelPay">Cancel</button>
+              <button class="btn" id="payBtn">Pay Now</button>
+            </div>
+https://keshavvps01-cyber.github.io/keshavvps/
+          </div>
+        </div>
+        <div>
+          <div class="checkout-card">
+            <h4 style="margin-top:0">Order Summary</h4>
+            <div id="orderSummary"></div>
+            <div style="margin-top:10px;display:flex;justify-content:space-between;font-weight:700">
+              <div>Total</div>
+              <div id="totalAmount">?0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="cart-drawer" id="cartDrawer">
+    <h3>Your Cart</h3>
+    <div id="drawerList"></div>
+    <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+      <div class="muted">Subtotal: <span id="subtotal">?0</span></div>
+      <div style="display:flex;gap:8px"><button class="outline" id="closeDrawer">Close</button><button class="btn" id="toCheckout">Checkout</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 style="margin-top:0">Login</h3>
+      <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="password"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="outline" id="closeLogin">Close</button><button class="btn" id="doLogin">Sign in</button></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    © <span id="year"></span> Kicks & Co. — All rights reserved
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* --- SAMPLE PRODUCT DATA --- */
+    const products = [
+      {id:1,name:'Runner Pro — Men',category:'mens',price:2499,img:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=60'},
+      {id:2,name:'Skywalk Sneakers — Women',category:'womens',price:2799,img:'https://images.unsplash.com/photo-1519741491256-5ae0b6f321a7?auto=format&fit=crop&w=800&q=60'},
+      {id:3,name:'Little Steps — Kids',category:'kids',price:1199,img:'https://images.unsplash.com/photo-1528701800484-9df1c5f4e9f6?auto=format&fit=crop&w=800&q=60'},
+      {id:4,name:'Court Ace — Men (Sports)',category:'sports',price:3299,img:'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=60'},
+      {id:5,name:'Classic Loafers — Men',category:'mens',price:1999,img:'https://images.unsplash.com/photo-1600180758892-5f9f9a0a2f5d?auto=format&fit=crop&w=800&q=60'},
+      {id:6,name:'Breeze Sandals — Women',category:'womens',price:899,img:'https://images.unsplash.com/photo-1596464716121-5b6f3b9b7c5a?auto=format&fit=crop&w=800&q=60'}
+    ];
+
+    /* render products into grid */
+    const grid = document.getElementById('productGrid');
+    const featuredGrid = document.getElementById('featuredGrid');
+    function render(list, container){
+      container.innerHTML = '';
+      list.forEach(p => {
+        const div = document.createElement('div'); div.className='card';
+        div.innerHTML = `
+          <img src="${p.img}" alt="${p.name}"/>
+          <h4>${p.name}</h4>
+          <div class="muted">${p.category.toUpperCase()}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+            <div><span class="price">?${p.price}</span></div>
+            <div style="display:flex;gap:8px">
+              <button class="outline small" onclick="viewDetails(${p.id})">Details</button>
+              <button class="btn small" onclick="addToCart(${p.id})">Add</button>
+            </div>
+          </div>`;
+        container.appendChild(div);
+      })
+    }
+    render(products,grid);
+    render(products.slice(0,4),featuredGrid);
+
+    /* categories filter */
+    document.getElementById('categories').addEventListener('click', (e)=>{
+      const cat = e.target.dataset.cat; if(!cat) return;
+      if(cat==='all') render(products,grid); else render(products.filter(p=>p.category===cat),grid);
+    })
+
+    /* search */
+    document.getElementById('searchInput').addEventListener('input', (e)=>{
+      const q = e.target.value.toLowerCase(); render(products.filter(p=>p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)), grid);
+    })
+
+    function viewDetails(id){ alert('Product details placeholder — product id: '+id) }
+
+    /* --- CART (localStorage) --- */
+    const CART_KEY = 'kicks_cart_v1';
+    function getCart(){return JSON.parse(localStorage.getItem(CART_KEY) || '[]')}
+    function saveCart(c){localStorage.setItem(CART_KEY,JSON.stringify(c)); updateCartUI()}
+    function addToCart(id){
+      const prod = products.find(p=>p.id===id); if(!prod) return;
+      const cart = getCart(); const item = cart.find(i=>i.id===id);
+      if(item) item.qty++; else cart.push({id:prod.id,name:prod.name,price:prod.price,img:prod.img,qty:1});
+      saveCart(cart);
+      toast('Added to cart')
+    }
+
+    function updateCartUI(){
+      const cart = getCart();
+      document.getElementById('cartCount').textContent = cart.reduce((s,i)=>s+i.qty,0);
+      // drawer
+      const drawer = document.getElementById('drawerList'); drawer.innerHTML='';
+      let subtotal = 0;
+      cart.forEach(i=>{
+        subtotal += i.qty*i.price;
+        const el = document.createElement('div'); el.className='drawer-item';
+        el.innerHTML = `<img src="${i.img}"/><div style="flex:1"><div style="font-weight:700">${i.name}</div><div class="muted">?${i.price} x ${i.qty}</div></div><div class="qty"><button onclick="changeQty(${i.id},-1)">-</button><div style="width:28px;text-align:center">${i.qty}</div><button onclick="changeQty(${i.id},1)">+</button></div>`;
+        drawer.appendChild(el);
+      })
+      document.getElementById('subtotal').textContent = '?'+subtotal;
+    }
+    function changeQty(id,delta){
+      const cart = getCart(); const item = cart.find(i=>i.id===id); if(!item) return;
+      item.qty += delta; if(item.qty<=0) { const idx = cart.findIndex(i=>i.id===id); cart.splice(idx,1);} saveCart(cart);
+    }
+
+    // initial
+    updateCartUI();
+
+    /* cart drawer toggles */
+    document.getElementById('openCart').addEventListener('click', ()=>{ document.getElementById('cartDrawer').style.display='block' })
+    document.getElementById('closeDrawer').addEventListener('click', ()=>{ document.getElementById('cartDrawer').style.display='none' })
+
+    /* view cart full and checkout */
+    document.getElementById('viewCartFull').addEventListener('click', ()=>{ document.getElementById('cartDrawer').style.display='block' })
+    document.getElementById('toCheckout').addEventListener('click', ()=>{ goToCheckout() })
+    document.getElementById('checkoutNow').addEventListener('click', ()=>{ goToCheckout() })
+
+    function goToCheckout(){
+      const cart = getCart(); if(cart.length===0){ alert('Your cart is empty'); return }
+      document.getElementById('paymentPage').style.display='block';
+      // populate order summary
+      const summary = document.getElementById('orderSummary'); summary.innerHTML=''; let total=0;
+      cart.forEach(i=>{ total += i.qty*i.price; const row = document.createElement('div'); row.style.display='flex'; row.style.justifyContent='space-between'; row.style.padding='6px 0'; row.innerHTML=`<div>${i.name} x ${i.qty}</div><div>?${i.qty*i.price}</div>`; summary.appendChild(row) });
+      document.getElementById('totalAmount').textContent = '?'+total;
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    document.getElementById('cancelPay').addEventListener('click', ()=>{ document.getElementById('paymentPage').style.display='none' })
+
+    document.getElementById('payBtn').addEventListener('click', ()=>{
+      // simple validation
+      const name = document.getElementById('billName').value.trim();
+      if(!name){ alert('Please enter name'); return }
+      // simulate successful payment
+      alert('Payment successful — thank you!')
+      localStorage.removeItem(CART_KEY); updateCartUI(); document.getElementById('paymentPage').style.display='none';
+    })
+
+    /* login modal */
+    document.getElementById('loginBtn').addEventListener('click', ()=>{ document.getElementById('modalBackdrop').style.display='flex' })
+    document.getElementById('closeLogin').addEventListener('click', ()=>{ document.getElementById('modalBackdrop').style.display='none' })
+    document.getElementById('doLogin').addEventListener('click', ()=>{
+      const email = document.getElementById('loginEmail').value.trim(); const pass = document.getElementById('loginPass').value;
+      if(!email || !pass){ alert('Please enter credentials'); return }
+      // NOTE: This is a front-end-only demo. Real auth needs server.
+      localStorage.setItem('kicks_user', JSON.stringify({email})); document.getElementById('modalBackdrop').style.display='none'; document.getElementById('loginBtn').textContent='Account';
+    })
+
+    /* small toast */
+    function toast(msg){ const t = document.createElement('div'); t.textContent = msg; t.style.position='fixed'; t.style.right='20px'; t.style.bottom='20px'; t.style.background='rgba(0,0,0,0.8)'; t.style.color='#fff'; t.style.padding='8px 12px'; t.style.borderRadius='8px'; t.style.zIndex=100; document.body.appendChild(t); setTimeout(()=>t.remove(),1500) }
+
+    // keep cart UI in sync when storage changes
+    window.addEventListener('storage', ()=>{ updateCartUI() })
+
+  </script>
+</body>
+</html>
